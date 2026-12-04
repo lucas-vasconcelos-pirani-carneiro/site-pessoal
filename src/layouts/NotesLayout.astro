@@ -1,0 +1,262 @@
+---
+import 'katex/dist/katex.min.css';
+import { sitePath } from '../utils/site-path';
+
+interface Props {
+  title: string;
+  topics?: Array<{ label: string; href: string }>;
+  readerMode?: boolean;
+  activeTopic?: string;
+  subtopics?: Array<{ label: string; href: string; depth: number }>;
+}
+
+const { title, topics = [], readerMode = false, activeTopic, subtopics = [] } = Astro.props;
+const navigation = [
+  { label: 'Início', href: '/', icon: 'home' },
+  { label: 'Projetos', href: '/projetos/', icon: 'projects' },
+  { label: 'Anotações', href: '/anotacoes/', icon: 'notes' },
+] as const;
+const icons = {
+  home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
+  projects: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2M3 10h18M10 10v3h4v-3"/>',
+  notes: '<path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/>',
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title} | Anotações</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        {!readerMode && (
+          <>
+            <a class="identity" href={sitePath('/')} aria-label="Lucas Vasconcelos Pirani Carneiro, início">
+              <span class="avatar" aria-hidden="true">LV</span>
+            </a>
+            <nav class="side-nav">
+              {navigation.map((item) => (
+                <a href={sitePath(item.href)} class:list={["nav-link", { active: item.label === 'Anotações' }]} aria-current={item.label === 'Anotações' ? 'page' : undefined}>
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[item.icon]}></svg>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </nav>
+          </>
+        )}
+        {topics.length > 0 && (
+          <>
+            <p class="topic-nav-title">Seções</p>
+            <nav class="topic-nav" aria-label="Tópicos desta anotação">
+              {topics.map((topic) => (
+                <div class="topic-group">
+                  <a href={topic.href} class:list={{ active: topic.href === activeTopic }} aria-current={topic.href === activeTopic ? 'page' : undefined} data-topic-link>{topic.label}</a>
+                  {topic.href === activeTopic && subtopics.length > 0 && (
+                    <nav class="subtopic-nav" aria-label="Subseções desta anotação">
+                      {subtopics.map((subtopic) => <a class:list={[`depth-${subtopic.depth}`]} href={subtopic.href} data-subtopic-link>{subtopic.label}</a>)}
+                    </nav>
+                  )}
+                </div>
+              ))}
+            </nav>
+          </>
+        )}
+      </aside>
+      <main class="main-content">
+        <slot />
+        <footer class="page-footer">
+          <span>© {new Date().getFullYear()} Lucas Vasconcelos Pirani Carneiro</span>
+        </footer>
+      </main>
+    </div>
+    <script>
+      const topicLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-topic-link]'));
+
+      if (topicLinks.some((link) => link.hash)) {
+        const setActiveTopic = (activeLink?: HTMLAnchorElement) => {
+          for (const link of topicLinks) {
+            const isActive = link === activeLink;
+            link.classList.toggle('active', isActive);
+            if (isActive) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          }
+        };
+
+        const updateActiveTopic = () => {
+          let activeLink: HTMLAnchorElement | undefined;
+          for (const link of topicLinks) {
+            if (!link.hash) continue;
+            const section = document.querySelector<HTMLElement>(link.hash);
+            if (section && section.getBoundingClientRect().top <= 150) activeLink = link;
+          }
+          if (!activeLink && window.scrollY < 100) activeLink = topicLinks[0];
+          setActiveTopic(activeLink);
+        };
+
+        for (const link of topicLinks) {
+          link.addEventListener('click', () => setActiveTopic(link));
+        }
+        window.addEventListener('scroll', updateActiveTopic, { passive: true });
+        window.addEventListener('hashchange', () => {
+          requestAnimationFrame(() => requestAnimationFrame(updateActiveTopic));
+        });
+        updateActiveTopic();
+      }
+
+      const subtopicLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-subtopic-link]'));
+      if (subtopicLinks.length) {
+        const updateActiveSubtopic = () => {
+          let activeLink: HTMLAnchorElement | undefined;
+          for (const link of subtopicLinks) {
+            const section = document.querySelector<HTMLElement>(link.hash);
+            if (section && section.getBoundingClientRect().top <= 150) activeLink = link;
+          }
+          if (!activeLink && window.scrollY < 100) activeLink = subtopicLinks[0];
+          for (const link of subtopicLinks) {
+            const isActive = link === activeLink;
+            link.classList.toggle('active', isActive);
+            if (isActive) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          }
+        };
+        window.addEventListener('scroll', updateActiveSubtopic, { passive: true });
+        window.addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(updateActiveSubtopic)));
+        updateActiveSubtopic();
+      }
+
+      for (const pre of document.querySelectorAll<HTMLElement>('.markdown pre')) {
+        if (pre.parentElement?.classList.contains('code-block')) continue;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        pre.before(wrapper);
+        wrapper.append(pre);
+
+        const button = document.createElement('button');
+        button.className = 'copy-code';
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Copiar código');
+        button.title = 'Copiar código';
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            button.setAttribute('aria-label', 'Código copiado');
+            button.title = 'Código copiado';
+            button.classList.add('copied');
+            window.setTimeout(() => {
+              button.setAttribute('aria-label', 'Copiar código');
+              button.title = 'Copiar código';
+              button.classList.remove('copied');
+            }, 1600);
+          } catch {
+            button.setAttribute('aria-label', 'Não foi possível copiar');
+            button.title = 'Não foi possível copiar';
+          }
+        });
+        wrapper.append(button);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: #fff; color: #242a30; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  :global(a) { color: inherit; text-decoration: none; }
+  .site-shell { min-height: 100vh; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; width: 272px; padding: 30px 24px 26px; border-right: 1px solid #e8ebee; background: #fff; }
+  .identity { display: flex; align-items: flex-start; }
+  .avatar { display: grid; width: 100%; aspect-ratio: 1.08; max-height: 205px; place-items: center; border-radius: 8px; background: #f2f6f9; color: #0875dc; font-size: 42px; font-weight: 700; letter-spacing: -.08em; }
+  .side-nav { display: grid; gap: 7px; margin-top: 39px; }
+  .nav-link { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 6px; color: #515b65; font-size: 14px; transition: background .18s ease, color .18s ease; }
+  .nav-link:hover, .nav-link.active { background: #f2f7fc; color: #076fd1; }
+  .nav-icon { display: block; width: 18px; height: 18px; flex: 0 0 18px; }
+  .topic-nav-title { margin: 27px 0 8px 10px; color: #9299a0; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .topic-nav { display: grid; gap: 3px; min-height: 0; overflow-y: auto; }
+  .topic-group { min-width: 0; }
+  .topic-nav a { padding: 7px 10px; border-radius: 5px; color: #68727b; font-size: 12px; line-height: 1.4; }
+  .topic-nav a:hover { background: #f2f7fc; color: #076fd1; }
+  .topic-nav a.active { background: #f2f7fc; color: #076fd1; }
+  .subtopic-nav { display: grid; gap: 2px; margin: 3px 0 8px; padding-left: 12px; border-left: 1px solid #e4e8eb; }
+  .subtopic-nav a { padding: 5px 8px; border-radius: 4px; color: #7b838b; font-size: 11px; line-height: 1.4; }
+  .subtopic-nav a.depth-3 { margin-left: 9px; }
+  .subtopic-nav a:hover, .subtopic-nav a.active { background: #f2f7fc; color: #076fd1; }
+  .main-content { width: min(100% - 272px, 1250px); margin-left: 272px; padding: 56px 64px 26px; }
+  .page-footer { display: flex; justify-content: space-between; padding-top: 23px; color: #9299a0; font-size: 10px; }
+
+  :global(.breadcrumbs) { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 28px; color: #7b838b; font-size: 12px; }
+  :global(.breadcrumbs a:hover) { color: #0875dc; }
+  :global(.breadcrumbs .separator) { color: #b4bbc1; }
+  :global(.page-title) { margin: 0 0 9px; font-size: clamp(34px, 4.5vw, 48px); line-height: 1.12; letter-spacing: -.055em; }
+  :global(.page-description) { margin: 0; color: #68727b; font-size: 14px; line-height: 1.65; }
+  :global(.listing-header) { padding-bottom: 28px; border-bottom: 1px solid #e4e8eb; }
+  :global(.notes-list) { display: grid; gap: 0; margin: 25px 0 0; padding: 0; list-style: none; }
+  :global(.notes-list li) { border-bottom: 1px solid #e9ecef; }
+  :global(.notes-list a) { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 2px; font-size: 15px; font-weight: 550; }
+  :global(.notes-list a:hover) { color: #0875dc; }
+  :global(.notes-list .arrow) { color: #0875dc; font-size: 17px; }
+  :global(.reader-grid) { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 42px; align-items: start; }
+  :global(.markdown) { min-width: 0; color: #303840; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+  :global(.markdown > h1:first-child) { margin: 0 0 25px; padding-bottom: 18px; border-bottom: 1px solid #e4e8eb; font-size: clamp(34px, 4vw, 46px); line-height: 1.12; letter-spacing: -.05em; }
+  :global(.markdown h2) { margin: 34px 0 13px; padding-bottom: 8px; border-bottom: 1px solid #e8ebee; font-size: 25px; line-height: 1.25; letter-spacing: -.035em; }
+  :global(.markdown h3) { margin: 27px 0 10px; font-size: 19px; line-height: 1.35; letter-spacing: -.02em; }
+  :global(.markdown h4) { margin: 22px 0 9px; font-size: 16px; }
+  :global(.markdown p) { margin: 13px 0; }
+  :global(.markdown ul), :global(.markdown ol) { padding-left: 26px; }
+  :global(.markdown li) { margin: 4px 0; }
+  :global(.markdown a) { color: #0875dc; text-decoration: underline; text-decoration-color: #bad9f5; text-underline-offset: 3px; }
+  :global(.markdown blockquote) { margin: 18px 0; padding: 3px 0 3px 16px; border-left: 3px solid #dce3e8; color: #68727b; }
+  :global(.markdown .markdown-alert) { margin: 18px 0; padding: 12px 16px; border-left: 3px solid #0969da; border-radius: 4px; background: #f5f9ff; color: #46515c; }
+  :global(.markdown .markdown-alert::before) { display: block; margin-bottom: 5px; color: #0969da; content: attr(data-alert); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+  :global(.markdown .markdown-alert > :first-child) { margin-top: 0; }
+  :global(.markdown .markdown-alert > :last-child) { margin-bottom: 0; }
+  :global(.markdown .markdown-alert-tip) { border-color: #1a7f37; background: #f2fbf4; }
+  :global(.markdown .markdown-alert-tip::before) { color: #1a7f37; }
+  :global(.markdown .markdown-alert-important) { border-color: #8250df; background: #f8f5ff; }
+  :global(.markdown .markdown-alert-important::before) { color: #8250df; }
+  :global(.markdown .markdown-alert-warning), :global(.markdown .markdown-alert-caution) { border-color: #bf8700; background: #fff9e9; }
+  :global(.markdown .markdown-alert-warning::before), :global(.markdown .markdown-alert-caution::before) { color: #9a6700; }
+  :global(.markdown pre) { max-width: 100%; overflow-x: auto; padding: 17px 19px; border-radius: 6px; background: #f4f6f8; font-size: 13px; line-height: 1.6; }
+  :global(.code-block) { position: relative; margin: 18px 0; }
+  :global(.code-block pre) { margin: 0; }
+  :global(.copy-code) { position: absolute; top: 8px; right: 8px; display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid #dfe4e8; border-radius: 5px; background: #fff; color: #68727b; opacity: .8; cursor: pointer; }
+  :global(.copy-code:hover), :global(.copy-code.copied) { color: #0875dc; opacity: 1; }
+  :global(.copy-code svg) { width: 17px; height: 17px; }
+  :global(.markdown code) { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :global(.markdown :not(pre) > code) { padding: 2px 5px; border-radius: 4px; background: #f0f2f4; font-size: .9em; }
+  :global(.markdown img) { display: block; max-width: min(100%, 780px); height: auto; margin: 18px auto; border-radius: 5px; }
+  :global(.markdown table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 13px; }
+  :global(.markdown th), :global(.markdown td) { padding: 8px 11px; border: 1px solid #dfe4e8; text-align: left; }
+  :global(.markdown th) { background: #f4f6f8; }
+  :global(.toc) { position: sticky; top: 25px; max-height: calc(100vh - 50px); overflow: auto; padding-left: 17px; border-left: 1px solid #e4e8eb; }
+  :global(.toc h2) { margin: 0 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  :global(.toc ul) { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+  :global(.toc li) { font-size: 12px; line-height: 1.45; }
+  :global(.toc a) { color: #68727b; }
+  :global(.toc a:hover) { color: #0875dc; }
+  :global(.toc .depth-3) { padding-left: 11px; }
+
+  @media (min-width: 1500px) { .main-content { padding-right: 80px; padding-left: 80px; } }
+  @media (max-width: 960px) { :global(.reader-grid) { grid-template-columns: minmax(0, 1fr); gap: 30px; } :global(.toc) { position: static; max-height: none; order: -1; padding: 14px 16px; border: 1px solid #e4e8eb; border-radius: 6px; } }
+  @media (max-width: 760px) {
+    .sidebar { position: static; width: auto; padding: 16px 20px 12px; border-right: 0; border-bottom: 1px solid #e8ebee; }
+    .identity { align-items: center; }
+    .avatar { width: 42px; height: 42px; min-height: 42px; aspect-ratio: 1; border-radius: 50%; font-size: 16px; }
+    .side-nav { display: flex; gap: 4px; margin-top: 13px; }
+    .nav-link { gap: 7px; padding: 8px 9px; font-size: 13px; }
+    .nav-icon { width: 17px; height: 17px; flex-basis: 17px; }
+    .topic-nav-title { margin: 14px 0 6px 3px; }
+    .topic-nav { display: flex; gap: 4px; margin-right: -20px; padding: 0 20px 4px 0; overflow-x: auto; overflow-y: hidden; }
+    .topic-nav a { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #e8ebee; }
+    .topic-group { flex: 0 0 auto; }
+    .subtopic-nav { display: grid; max-height: 190px; overflow-y: auto; margin: 3px 0 0; padding-left: 6px; }
+    .subtopic-nav a { white-space: normal; }
+    .main-content { width: 100%; margin: 0; padding: 37px 22px 22px; }
+    :global(.markdown) { font-size: 14px; }
+  }
+</style>

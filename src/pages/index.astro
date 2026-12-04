@@ -1,0 +1,271 @@
+---
+import { sitePath } from '../utils/site-path';
+
+const fullName = 'Lucas Vasconcelos Pirani Carneiro';
+const links = [
+  {
+    label: 'Email',
+    href: 'mailto:lucasvasconcelospiranicarneiro@gmail.com',
+    icon: 'email',
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/lucas-vasconcelos-pirani-carneiro-087619305/',
+    icon: 'linkedin',
+  },
+  {
+    label: 'GitHub',
+    href: 'https://github.com/lucas-vasconcelos-pirani-carneiro',
+    icon: 'github',
+  },
+  {
+    label: 'Lattes',
+    href: 'http://lattes.cnpq.br/6701347458641824',
+    icon: 'lattes',
+  },
+] as const;
+
+const sections = [
+  { label: 'Início', href: '#inicio', icon: 'home' },
+  { label: 'Projetos', href: '/projetos/', icon: 'projects' },
+  { label: 'Anotações', href: '/anotacoes/', icon: 'notes' },
+] as const;
+
+const navigationIcons = {
+  home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
+  projects: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2M3 10h18M10 10v3h4v-3"/>',
+  notes: '<path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/>',
+};
+
+const contactIcons = {
+  email: '<path stroke="#4285f4" d="M2.5 7.5v10A2.5 2.5 0 0 0 5 20h2.5V9.2"/><path stroke="#34a853" d="M16.5 9.2V20H19a2.5 2.5 0 0 0 2.5-2.5v-10"/><path stroke="#ea4335" d="M2.8 6.7A2.5 2.5 0 0 1 5 5h14a2.5 2.5 0 0 1 2.2 1.7L12 14Z"/><path stroke="#fbbc04" d="M2.5 7.5 7.5 11"/><path stroke="#ea4335" d="m16.5 11 5-3.5"/>',
+  linkedin: '<rect x="3" y="3" width="18" height="18" rx="2" fill="#0a66c2" stroke="none"/><path d="M7.5 10v7M7.5 7.2v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4" stroke="white" stroke-width="1.8"/>',
+  github: '<path fill="#24292f" stroke="none" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.71-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.16 1.77 1.16 2.99 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.1c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>',
+  lattes: '<circle cx="12" cy="12" r="12" fill="#568bbd" stroke="none"/><path fill="#f7f7f7" stroke="none" d="M15.8 5.2c-2.9-1.3-6.8-.5-8.5 2-1.4 2.1-.9 5.3.3 7.5l2.7 5.8 6.1-2c3.1-1 5.3-3.3 4.7-6.4-.3-1.8-1.5-3.4-3-4.7 1.8 2.4 1.8 4.6.4 6.1-1.6 1.7-4.3 1.8-6 .2-1.8-1.7-2.1-5.1-.5-6.8 1-1 2.4-1.4 3.8-1.7Z"/><path fill="#568bbd" stroke="none" d="M10.5 8.2c1.2-1.1 3.4-1 4.7.2 1.5 1.3 1.9 3.6.8 5-1.1 1.4-3.3 1.5-4.7.2-1.6-1.4-2-4.1-.8-5.4Z"/><path stroke="#f7f7f7" stroke-width=".65" d="M4.7 14.8c2.3.3 4.3.8 6.5 1.1"/>',
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Currículo, projetos e anotações de Lucas Vasconcelos Pirani Carneiro." />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Sobre | {fullName}</title>
+  </head>
+  <body>
+    <div class="site-shell" id="inicio">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="identity" href="#inicio" aria-label={`${fullName}, início`}>
+          <span class="avatar" aria-hidden="true">LV</span>
+        </a>
+
+        <nav class="side-nav">
+          {sections.map((section) => (
+            <a href={section.href.startsWith('#') ? section.href : sitePath(section.href)} class:list={["nav-link", { active: section.label === 'Início' }]}>
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={navigationIcons[section.icon]}></svg>
+              <span>{section.label}</span>
+            </a>
+          ))}
+        </nav>
+
+      </aside>
+
+      <main class="main-content">
+        <header class="hero">
+          <h1>Lucas Vasconcelos<br /><span>Pirani Carneiro</span></h1>
+          <div class="social-links" aria-label="Links de contato">
+            {links.map((link) => (
+              <a href={link.href} target={link.label === 'Email' ? undefined : '_blank'} rel={link.label === 'Email' ? undefined : 'noreferrer'}>
+                <svg class:list={["social-icon", `icon-${link.icon}`]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={contactIcons[link.icon]}></svg>
+                <span>{link.label}</span>
+                {link.label !== 'Email' && <span class="external" aria-hidden="true">↗</span>}
+              </a>
+            ))}
+          </div>
+        </header>
+
+        <section class="resume-section" id="formacao" aria-labelledby="formacao-title">
+          <div class="section-heading">
+            <h2 id="formacao-title">Formação Acadêmica</h2>
+          </div>
+          <article class="timeline-entry">
+            <span class="timeline-mark" aria-hidden="true"></span>
+            <div class="education-content">
+              <div class="education-heading">
+                <h3>Bacharelado em Ciência da Computação (2025.1 - Presente)</h3>
+              </div>
+              <p class="entry-meta">
+                Universidade de Brasília (UnB)
+                <svg class="unb-logo" viewBox="0 0 521 264" role="img" aria-label="Logo da Universidade de Brasília">
+                  <path fill="#06477f" d="M10 11h241v138C158 149 105 94 10 30z" />
+                  <path fill="#06477f" d="M265 11h242v19c-95 64-148 119-242 119z" />
+                  <path fill="#008d48" d="M10 46c95 63 148 117 241 117v97H10z" />
+                  <path fill="#008d48" d="M265 163c94 0 147-54 242-117v214H265z" />
+                </svg>
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <section class="resume-section" id="experiencia" aria-labelledby="experiencia-title">
+          <div class="section-heading">
+            <h2 id="experiencia-title">Experiência</h2>
+          </div>
+        </section>
+
+        <section class="resume-section" id="projetos" aria-labelledby="projetos-title">
+          <div class="section-heading">
+            <h2 id="projetos-title">Projetos</h2>
+          </div>
+        </section>
+
+        <section class="resume-section" id="habilidades" aria-labelledby="habilidades-title">
+          <div class="section-heading">
+            <h2 id="habilidades-title">Habilidades</h2>
+          </div>
+          <dl class="skills-list">
+            <div class="skill-row">
+              <dt>Linguagens:</dt>
+              <dd class="muted"> C, Python, Java, JavaScript, SQL</dd>
+            </div>
+            <div class="skill-row">
+              <dt>Ferramentas:</dt>
+              <dd>VS Code, Postman</dd>
+            </div>
+            <div class="skill-row">
+              <dt>Tecnologias:</dt>
+              <dd>Linux, Git, Docker</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="resume-section" id="pesquisas" aria-labelledby="pesquisas-title">
+          <div class="section-heading">
+            <h2 id="pesquisas-title">Pesquisas</h2>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>© {new Date().getFullYear()} Lucas Vasconcelos Pirani Carneiro</span>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(html) { scroll-behavior: smooth; }
+  :global(body) {
+    margin: 0;
+    background: #fff;
+    color: #242a30;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :global(a) { color: inherit; text-decoration: none; }
+
+  .site-shell { min-height: 100vh; }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    width: 272px;
+    padding: 30px 24px 26px;
+    border-right: 1px solid #e8ebee;
+    background: #fff;
+  }
+  .identity { display: flex; flex-direction: column; gap: 17px; align-items: flex-start; }
+  .avatar {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1.08;
+    max-height: 205px;
+    place-items: center;
+    border-radius: 8px;
+    background: #f2f6f9;
+    color: #0875dc;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -.08em;
+  }
+  .identity-name { color: #0875dc; font-size: 21px; font-weight: 700; letter-spacing: -.04em; }
+  .side-nav { display: grid; gap: 7px; margin-top: 39px; }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    color: #515b65;
+    font-size: 14px;
+    transition: background .18s ease, color .18s ease;
+  }
+  .nav-link:hover, .nav-link.active { background: #f2f7fc; color: #076fd1; }
+  .nav-icon { display: block; width: 18px; height: 18px; flex: 0 0 18px; }
+
+  .main-content { width: min(100% - 272px, 1120px); margin-left: 272px; padding: 65px 64px 26px; }
+  .hero { padding-bottom: 37px; border-bottom: 1px solid #e4e8eb; }
+  .eyebrow { margin: 0 0 16px; color: #89919a; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(40px, 5vw, 62px); line-height: 1.07; letter-spacing: -.065em; }
+  h1 span { color: #0875dc; }
+  .intro { margin: 19px 0 0; color: #646d76; font-size: 15px; line-height: 1.6; }
+  .social-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+  .social-links a {
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    gap: 9px;
+    padding: 0 12px;
+    border: 1px solid #e0e4e8;
+    border-radius: 6px;
+    color: #414950;
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color .18s ease, color .18s ease, background .18s ease;
+  }
+  .social-links a:hover { border-color: #b8d8f6; background: #f7fbff; color: #0875dc; }
+  .social-icon { display: block; width: 18px; height: 18px; flex: 0 0 18px; color: #0875dc; }
+  .external { margin-left: 1px; color: #8a929a; font-size: 12px; }
+
+  .resume-section { padding: 33px 0 35px; border-bottom: 1px solid #e4e8eb; }
+  .section-heading { margin-bottom: 21px; }
+  .section-heading .eyebrow { margin-bottom: 10px; }
+  h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
+  .timeline-entry { position: relative; display: flex; gap: 16px; align-items: stretch; padding: 2px 0 2px 0; }
+  .timeline-mark { width: 2px; flex: 0 0 2px; background: #0b8ce3; }
+  .education-content { min-width: 0; flex: 1; }
+  .education-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+  h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .unb-logo { display: block; width: 44px; height: auto; }
+  .entry-meta { display: flex; align-items: center; gap: 9px; margin: 8px 0 0; color: #7b838b; font-size: 12px; }
+  .skills-list { display: grid; gap: 17px; margin: 0; }
+  .skill-row { display: grid; grid-template-columns: 205px 1fr; align-items: center; gap: 14px; }
+  .skill-row dt { font-size: 14px; font-weight: 600; }
+  .skill-row dd { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; }
+  .muted { color: #9aa1a8; font-size: 13px; }
+  .skill-row dd { color: #646d76; font-size: 13px; }
+  .page-footer { display: flex; justify-content: space-between; gap: 15px; padding-top: 23px; color: #9299a0; font-size: 10px; }
+
+  @media (min-width: 1500px) {
+    .main-content { width: min(calc(100% - 272px), 1250px); padding-right: 80px; padding-left: 80px; }
+  }
+  @media (max-width: 760px) {
+    .sidebar { position: static; width: auto; padding: 16px 20px 12px; border-right: 0; border-bottom: 1px solid #e8ebee; }
+    .identity { flex-direction: row; align-items: center; gap: 11px; }
+    .avatar { width: 42px; height: 42px; min-height: 42px; aspect-ratio: 1; border-radius: 50%; font-size: 16px; }
+    .identity-name { font-size: 16px; }
+    .side-nav { display: flex; gap: 4px; margin-top: 13px; }
+    .nav-link { gap: 7px; padding: 8px 9px; font-size: 13px; }
+    .nav-icon { width: 17px; height: 17px; flex-basis: 17px; }
+    .main-content { width: 100%; margin: 0; padding: 43px 22px 22px; }
+    h1 { font-size: clamp(38px, 10vw, 54px); }
+    .resume-section { padding: 29px 0; }
+    .skill-row { grid-template-columns: 1fr; gap: 8px; }
+    .education-heading { align-items: flex-start; }
+    .education-period { white-space: nowrap; }
+  }
+</style>

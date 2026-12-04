@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import NotesLayout from '../../../../layouts/NotesLayout.astro';
+import { sitePath } from '../../../../utils/site-path';
+
+const hiddenIds = new Set([
+  '02-marcos-historicos',
+  '03-conceitos-preliminares',
+  '06-ambiente-de-desenvolvimento',
+]);
+const entries = (await getCollection('cNotes')).filter((entry) => !hiddenIds.has(entry.id));
+const notes = await Promise.all(entries.map(async (entry) => {
+  const { headings } = await render(entry);
+  return {
+    id: entry.id,
+    title: headings.find((heading: MarkdownHeading) => heading.depth === 1)?.text ?? entry.id,
+  };
+}));
+notes.sort((a, b) => a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));
+---
+
+<NotesLayout title="Anotações de C">
+  <nav class="breadcrumbs" aria-label="Caminho da página">
+    <a href={sitePath('/anotacoes/')}>Anotações</a><span class="separator">/</span>
+    <a href={`${sitePath('/anotacoes/')}#computacao-title`}>Ciência da Computação</a><span class="separator">/</span>
+    <span>C</span>
+  </nav>
+  <header class="listing-header">
+    <h1 class="page-title">Linguagem C</h1>
+    <p class="page-description">Material de estudo da linguagem C: conceitos, exemplos e anotações por assunto.</p>
+  </header>
+  <ul class="notes-list">
+    {notes.map((note) => (
+      <li>
+        <a href={sitePath(`/anotacoes/computacao/c/${note.id}/`)}>
+          <span>{note.title}</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</NotesLayout>

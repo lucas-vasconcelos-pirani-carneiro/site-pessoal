@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import NotesLayout from '../../../../layouts/NotesLayout.astro';
+import { sitePath } from '../../../../utils/site-path';
+
+export async function getStaticPaths() {
+  const hiddenIds = new Set([
+    '02-marcos-historicos',
+    '03-conceitos-preliminares',
+    '06-ambiente-de-desenvolvimento',
+  ]);
+  const entries = (await getCollection('cNotes')).filter((entry) => !hiddenIds.has(entry.id));
+  return Promise.all(entries.map(async (entry) => {
+    const { headings } = await render(entry);
+    const title = headings.find((heading: MarkdownHeading) => heading.depth === 1)?.text ?? entry.id;
+    return { params: { slug: entry.id }, props: { entry, title } };
+  }));
+}
+
+const { entry, title } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((heading: MarkdownHeading) => heading.depth > 1 && heading.depth <= 3);
+const visibleEntries = (await getCollection('cNotes')).filter((item) => ![
+  '02-marcos-historicos',
+  '03-conceitos-preliminares',
+  '06-ambiente-de-desenvolvimento',
+].includes(item.id));
+const topics = await Promise.all(visibleEntries.map(async (item) => {
+  const { headings: itemHeadings } = await render(item);
+  return {
+    label: itemHeadings.find((heading: MarkdownHeading) => heading.depth === 1)?.text ?? item.id,
+    href: sitePath(`/anotacoes/computacao/c/${item.id}/`),
+  };
+}));
+const subtopics = toc.map((heading) => ({ label: heading.text, href: `#${heading.slug}`, depth: heading.depth }));
+---
+
+<NotesLayout title={title} topics={topics} activeTopic={sitePath(`/anotacoes/computacao/c/${entry.id}/`)} subtopics={subtopics} readerMode>
+  <nav class="breadcrumbs" aria-label="Caminho da página">
+    <a href={sitePath('/anotacoes/')}>Anotações</a><span class="separator">/</span>
+    <a href={`${sitePath('/anotacoes/')}#computacao-title`}>Ciência da Computação</a><span class="separator">/</span>
+    <a href={sitePath('/anotacoes/computacao/c/')}>C</a><span class="separator">/</span>
+    <span>{title}</span>
+  </nav>
+  <article class="markdown">
+    <Content />
+  </article>
+</NotesLayout>
